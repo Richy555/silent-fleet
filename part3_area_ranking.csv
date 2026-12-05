@@ -1,0 +1,13 @@
+area,area_type,units_n,tier,avg_outage_hrs_yr,avg_outage_cnt_yr,avg_outage_min,max_outage_min,pct_le_15m,pct_ge_60m,avg_sag_hrs_yr,avg_load_kwh_yr,overload_unit_pct,deep_dod_unit_pct,pv_yield_kwh_kwp,recommended_portfolio
+Peenya Industrial Area,Commercial,6,Tier 1A - Commercial Heavy Backup,178.0,271.0,39.4,305,29.2,21.3,15.3,4496.0,50.0,66.7,1403.0,HELIOS-3750 / 8750 + LFP 48V 100Ah (or ARIA-PRO-2250 / 3750)
+Whitefield,IT Corridor,7,Tier 1B - Residential/WFH Flagship Hub,124.0,223.9,33.2,290,30.1,11.6,14.2,3526.0,50.0,66.7,1081.0,HELIOS-2750 / 3750 + BAT-LFP-24/48-100 + 2-3 kWp PV (net-metered)
+Electronic City Phase 1,IT Corridor,5,Tier 1B - Residential/WFH Flagship Hub,84.1,164.0,30.8,160,37.8,11.7,10.9,3258.0,20.0,60.0,1086.0,HELIOS-2750 / 3750 + BAT-LFP-24/48-100 + 2-3 kWp PV (net-metered)
+Kadugodi,Residential,4,Tier 2 - Long-Outage Value Backup,52.4,87.8,35.8,200,32.8,18.5,4.6,3674.0,50.0,50.0,1075.0,HELIOS-1800 / ARIA-PRO-1100 + 150-200Ah or LFP 100Ah (ban 100Ah lead-acid)
+Kengeri,Semi-Urban,4,Tier 2 - Long-Outage Value Backup,41.0,67.8,36.3,180,31.7,18.8,11.6,2293.0,0.0,75.0,1183.0,HELIOS-1800 / ARIA-PRO-1100 + 150-200Ah or LFP 100Ah (ban 100Ah lead-acid)
+Yelahanka,Residential,4,Tier 2 - Long-Outage Value Backup,38.0,71.2,32.0,150,38.6,15.4,7.9,2478.0,0.0,50.0,941.0,HELIOS-1800 / ARIA-PRO-1100 + 150-200Ah or LFP 100Ah (ban 100Ah lead-acid)
+BTM Layout,Residential,4,Tier 3 - Bill-Savings & Mid-Load,26.4,97.2,16.3,115,67.6,1.5,4.3,2125.0,25.0,50.0,1212.0,HELIOS-2750/3750 + Net Metering or ARIA-CONNECT-1650/2250
+Marathahalli,Mixed,3,Tier 3 - Bill-Savings & Mid-Load,22.1,90.3,14.7,65,72.0,1.8,6.0,3804.0,66.7,66.7,1151.0,HELIOS-2750/3750 + Net Metering or ARIA-CONNECT-1650/2250
+Koramangala,Commercial,5,Tier 3 - Bill-Savings & Mid-Load,18.8,81.0,13.9,55,79.5,0.0,6.4,4952.0,50.0,25.0,1509.0,HELIOS-2750/3750 + Net Metering or ARIA-CONNECT-1650/2250
+Sarjapur Road,Mixed,4,Tier 4 - Short-Blip / Grid-Tie Solar,14.3,75.0,11.4,55,82.0,0.0,0.8,2452.0,0.0,50.0,783.0,HELIOS-GT-3K/5K (grid-tie solar) or ARIA-PRO-1000/1100 (stop pushing 3750VA)
+Jayanagar,Residential,4,Tier 4 - Short-Blip / Grid-Tie Solar,9.9,58.0,10.2,30,89.7,0.0,3.1,2224.0,33.3,66.7,1332.0,HELIOS-GT-3K/5K (grid-tie solar) or ARIA-PRO-1000/1100 (stop pushing 3750VA)
+Indiranagar,Commercial,4,Tier 4 - Short-Blip / Grid-Tie Solar,3.2,24.8,7.8,25,97.0,0.0,1.8,2797.0,33.3,33.3,1336.0,HELIOS-GT-3K/5K (grid-tie solar) or ARIA-PRO-1000/1100 (stop pushing 3750VA)

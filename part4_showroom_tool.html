@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Suryavolt Advisor — Inverter &amp; Solar Recommendation System</title>
+<style>
+  :root {
+    --bg: #f3ece0;
+    --bg-grad: radial-gradient(circle at 16% 0%, #faf6ee 0%, #f1e9da 55%, #e8decb 100%);
+    --panel: #fffdf8;
+    --panel-2: #f6eff0;
+    --panel-3: #ede1e4;
+    --dark-1: #3b0720;
+    --dark-2: #500724;
+    --dark-navy: #33051b;
+    --dark-forest: #082e24;
+    --border: rgba(80, 7, 36, 0.13);
+    --border-hi: rgba(80, 7, 36, 0.26);
+    --text: #240715;
+    --text-2: #4f2539;
+    --muted: #7c5165;
+    --navy: #6b0f36;
+    --navy-dark: #450621;
+    --blue-brand: #9d174d;
+    --blue-deep: #831843;
+    --emerald: #047857;
+    --emerald-bright: #34d399;
+    --emerald-bg: #ecfdf5;
+    --emerald-bd: rgba(4, 120, 87, 0.45);
+    --amber: #9d174d;
+    --amber-bg: #fce7f3;
+    --sky: #be185d;
+    --sky-bg: rgba(157, 23, 77, 0.08);
+    --rose: #be123c;
+    --rose-bg: #fff1f2;
+    --shadow: 0 4px 12px rgba(69, 6, 33, 0.06), 0 14px 34px rgba(69, 6, 33, 0.08);
+    --shadow-dark: 0 14px 38px rgba(43, 5, 22, 0.30);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Dark Command Header */
+  header {
+    background: linear-gradient(90deg, #2b0517 0%, #500724 100%);
+    border-bottom: 1px solid rgba(249, 168, 212, 0.16);
+    padding: 13px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 6px 24px rgba(43, 5, 23, 0.32);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, #500724 0%, #831843 50%, #be185d 50%, #db2777 100%);
+    color: #fffdf9; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(249, 168, 212, 0.40);
+  }
+  .brand-title { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; color: #fffdf9; }
+  .brand-title span { color: #f472b6; }
+  .brand-sub { font-size: 0.74rem; color: #f5c2d9; }
+
+  /* Top Step Navigation Tabs */
+  .nav-tabs {
+    display: inline-flex; gap: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(249, 168, 212, 0.18);
+    padding: 4px; border-radius: 12px;
+  }
+  .nav-tab {
+    border: none; background: transparent; color: #f9d4e5;
+    padding: 8px 16px; border-radius: 9px; font-size: 0.81rem; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; display: flex; align-items: center; gap: 8px;
+  }
+  .nav-tab .step-num {
+    width: 20px; height: 20px; border-radius: 50%; font-size: 0.72rem;
+    background: rgba(255, 255, 255, 0.14); color: #fffdf9;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .nav-tab:hover { color: #fff; }
+  .nav-tab.active { background: #fffdf8; color: #450621; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+  .nav-tab.active .step-num { background: var(--blue-brand); color: #fff; font-weight: 800; }
+
+  .hdr-right { display: flex; align-items: center; gap: 10px; }
+  .area-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(249, 168, 212, 0.22);
+    padding: 7px 13px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; color: #fce7f3;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); color: #fffdf8;
+    padding: 7px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-ghost:hover { background: var(--blue-brand); border-color: var(--blue-brand); }
+
+  /* Main Container */
+  .container { max-width: 1180px; margin: 0 auto; padding: 28px 28px 56px; }
+  .panel-view { display: none; }
+  .panel-view.active { display: block; }
+
+  /* Section Header */
+  .view-hdr {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    margin-bottom: 22px; flex-wrap: wrap;
+  }
+  .view-hdr h2 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.025em; }
+  .view-hdr p { font-size: 0.85rem; color: var(--muted); margin-top: 3px; }
+
+  /* Cards */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--navy); margin-bottom: 16px;
+  }
+
+  /* Preset Bar inside Panel 1 */
+  .preset-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 16px; margin-bottom: 20px; box-shadow: var(--shadow);
+  }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text-2);
+    padding: 7px 14px; border-radius: 9px; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .seg button:hover { border-color: var(--border-hi); color: var(--text); }
+  .seg button.active {
+    background: var(--navy-dark); color: #fffdf9; border-color: var(--navy-dark); font-weight: 700;
+  }
+  .seg button span { font-weight: 500; opacity: 0.8; font-size: 0.73rem; margin-left: 4px; }
+
+  /* Form Elements */
+  .intake-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 860px) { .intake-grid { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 16px; }
+  .field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .lbl {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 0.82rem; font-weight: 600; color: var(--text-2); margin-bottom: 7px;
+  }
+  .lbl .val { color: var(--navy-dark); font-weight: 700; font-size: 0.9rem; }
+
+  select, input[type="number"] {
+    width: 100%; padding: 10px 12px;
+    background: var(--panel-2); border: 1px solid var(--border-hi);
+    border-radius: 10px; color: var(--text); font-size: 0.85rem; outline: none;
+    transition: border-color 0.15s;
+  }
+  select:focus, input[type="number"]:focus { border-color: var(--blue-brand); background: #fff; }
+  input[type="range"] { width: 100%; accent-color: var(--navy); height: 5px; cursor: pointer; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  .slider-row input[type="number"] { width: 112px; flex-shrink: 0; text-align: right; font-weight: 700; }
+
+  /* Appliance Chips */
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+  .chip {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 13px; border-radius: 11px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    font-size: 0.82rem; font-weight: 500; color: var(--text-2);
+    cursor: pointer; transition: all 0.14s ease; user-select: none;
+  }
+  .chip input { display: none; }
+  .chip small { color: var(--muted); font-size: 0.73rem; }
+  .chip.on {
+    background: linear-gradient(135deg, #831843 0%, #be185d 100%);
+    border-color: #831843; color: #fff; font-weight: 600;
+    box-shadow: 0 4px 12px rgba(131, 24, 67, 0.25);
+  }
+  .chip.on small { color: #fbcfe8; }
+
+  .telemetry-note {
+    background: var(--dark-navy); border: 1px solid rgba(244, 114, 182, 0.35);
+    border-radius: 11px; padding: 12px 15px; font-size: 0.82rem; color: #e2e8f0;
+    margin-top: 10px; display: none;
+  }
+  .telemetry-note.show { display: block; }
+  .telemetry-note strong { color: #f472b6; }
+
+  /* Action Footer */
+  .panel-footer {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 12px; flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #831843 0%, #be185d 100%);
+    color: #fff; border: none; padding: 11px 22px; border-radius: 11px;
+    font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(131, 24, 67, 0.28);
+    transition: transform 0.14s ease;
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--dark-1); color: #fffdf8; border: 1px solid var(--dark-1);
+    padding: 10px 18px; border-radius: 11px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .btn-secondary:hover { background: var(--navy); border-color: var(--navy); }
+
+  /* PANEL 2: SIZING + RECOMMENDATIONS */
+  .sizing-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 820px) { .sizing-row { grid-template-columns: repeat(2, 1fr); } }
+  .s-tile {
+    background: var(--panel); border: 1px solid var(--border);
+    border-top: 3.5px solid var(--navy-dark);
+    border-radius: 14px; padding: 15px 18px; box-shadow: var(--shadow);
+  }
+  .s-tile:nth-child(even) { border-top-color: var(--blue-brand); }
+  .s-tile .k { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .s-tile .v { font-size: 1.42rem; font-weight: 800; color: var(--dark-1); margin-top: 3px; letter-spacing: -0.02em; }
+  .s-tile .s { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  /* Hero Recommended Card — Rich Deep Dark-Pink & Forest Showcase */
+  .hero-rec {
+    background: linear-gradient(135deg, #2b0517 0%, #590b2d 52%, #072c24 100%);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    border-radius: 18px; padding: 26px 28px; margin-bottom: 18px;
+    box-shadow: var(--shadow-dark);
+    display: grid; grid-template-columns: 1.28fr 1fr; gap: 24px; align-items: center;
+    color: #fffdf9;
+  }
+  @media (max-width: 860px) { .hero-rec { grid-template-columns: 1fr; } }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .b-best { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+  .b-base { background: #450621; color: #fce7f3; }
+  .b-info { background: #831843; color: #fce7f3; }
+  .b-warn { background: #9d174d; color: #fce7f3; }
+
+  .hero-title { font-size: 1.42rem; font-weight: 800; margin-top: 10px; letter-spacing: -0.02em; color: #ffffff; }
+  .hero-sku { font-size: 0.84rem; color: #f472b6; margin-top: 4px; font-weight: 600; }
+  .hero-talk {
+    margin-top: 14px; padding: 12px 14px; border-radius: 11px;
+    background: rgba(255, 255, 255, 0.08); border-left: 3px solid #34d399;
+    font-size: 0.84rem; color: #fdf2f8;
+  }
+
+  /* Embedded Payback Progress Bar inside Hero */
+  .roi-meter { margin-top: 14px; }
+  .roi-meter-lbl { display: flex; justify-content: space-between; font-size: 0.74rem; color: #fbcfe8; margin-bottom: 5px; }
+  .roi-track { height: 7px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden; }
+  .roi-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #f472b6); }
+
+  .hero-numbers {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    background: rgba(26, 4, 15, 0.55); border: 1px solid rgba(249, 168, 212, 0.18); border-radius: 14px; padding: 16px;
+  }
+  .hn-box .k { font-size: 0.69rem; color: #f5c2d9; text-transform: uppercase; letter-spacing: 0.04em; }
+  .hn-box .v { font-size: 1.28rem; font-weight: 800; color: #ffffff; margin-top: 2px; }
+  .hn-box .v.grn { color: #34d399; }
+
+  /* Secondary 3-Card Row with Dark Accent Top Strips */
+  .alt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .alt-grid { grid-template-columns: 1fr; } }
+  .alt-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-top: 4px solid var(--dark-2);
+    border-radius: 15px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow);
+  }
+  .alt-card.accent-blue { border-top-color: var(--blue-brand); }
+  .alt-card.accent-navy { border-top-color: var(--navy); }
+  .alt-title { font-size: 1rem; font-weight: 700; margin-top: 9px; color: var(--dark-1); }
+  .alt-sku { font-size: 0.76rem; color: var(--muted); margin-top: 2px; min-height: 32px; }
+  .alt-price { font-size: 1.38rem; font-weight: 800; margin: 10px 0 2px; color: var(--dark-1); }
+  .alt-sub { font-size: 0.77rem; font-weight: 600; color: var(--emerald); margin-bottom: 12px; }
+  .alt-sub.neutral { color: var(--muted); }
+  .alt-sub.bad { color: var(--rose); }
+  .alt-specs { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .alt-spec { display: flex; justify-content: space-between; font-size: 0.78rem; }
+  .alt-spec span { color: var(--muted); }
+  .alt-spec strong { color: var(--dark-1); }
+  .alt-note { font-size: 0.77rem; color: var(--text-2); background: var(--panel-2); padding: 9px 11px; border-radius: 9px; }
+  .alt-note.warn { background: #4c0519; color: #ffe4e6; border-left: 3px solid #f472b6; }
+
+  /* PANEL 3: DARK COMMAND FINANCIAL CARD + REAL HOUSEHOLDS */
+  .p3-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  .dark-card {
+    background: linear-gradient(135deg, #2b0517 0%, #590b2d 100%);
+    border: 1px solid rgba(249, 168, 212, 0.22);
+    border-radius: 18px; padding: 24px 26px; color: #fffdf9; box-shadow: var(--shadow-dark);
+  }
+  .dark-card .card-title { color: #f9a8d4; }
+  .bar-row { margin-bottom: 12px; }
+  .bar-hdr { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 5px; }
+  .bar-hdr span { color: #fce7f3; }
+  .bar-hdr strong { color: #fff; }
+  .track { height: 10px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 12px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(249, 168, 212, 0.16); }
+  th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #f5c2d9; }
+  td { color: #fdf2f8; }
+  td strong { color: #fff; }
+
+  .cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 820px) { .cases-grid { grid-template-columns: 1fr; } }
+  .case-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-left: 4px solid var(--navy-dark);
+    border-radius: 15px; padding: 18px 20px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px; box-shadow: var(--shadow);
+  }
+  .case-card:nth-child(even) { border-left-color: var(--blue-brand); }
+  .case-card h4 { font-size: 0.98rem; font-weight: 700; color: var(--dark-1); }
+  .case-card p { font-size: 0.8rem; color: var(--text-2); margin-top: 5px; }
+  .case-rec { font-size: 0.8rem; color: #ecfdf5; font-weight: 600; background: #082e24; padding: 9px 12px; border-radius: 9px; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(43, 5, 23, 0.58);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 60;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border-hi); border-radius: 18px;
+    max-width: 660px; width: 100%; padding: 26px 28px; box-shadow: 0 24px 60px rgba(43,5,23,0.28);
+  }
+  .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-top h2 { font-size: 1.05rem; }
+  .modal ul { padding-left: 18px; font-size: 0.83rem; color: var(--text-2); }
+  .modal li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+    </div>
+    <div>
+      <div class="brand-title">Surya<span>volt</span> Advisor</div>
+      <div class="brand-sub">Inverter &amp; Solar Showroom System</div>
+    </div>
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" id="tab1" onclick="goPanel(1)"><span class="step-num">1</span>Customer Intake</button>
+    <button class="nav-tab" id="tab2" onclick="goPanel(2)"><span class="step-num">2</span>Recommendation</button>
+    <button class="nav-tab" id="tab3" onclick="goPanel(3)"><span class="step-num">3</span>5-Year Proof &amp; Fleet Cases</button>
+  </nav>
+
+  <div class="hdr-right">
+    <div class="area-pill"><span class="dot" id="hdrDot"></span><span id="hdrAreaTxt">Whitefield • 124h/yr</span></div>
+    <button class="btn-ghost" onclick="toggleModal(true)">Tariffs &amp; Sources</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== PANEL 1: CUSTOMER INTAKE ==================== -->
+  <section id="panel1" class="panel-view active">
+    <div class="view-hdr">
+      <div>
+        <h2>Step 1 — Tell Us About the Customer’s Home</h2>
+        <p>Load a real household from the Bengaluru dataset or enter a walk-in customer’s details.</p>
+      </div>
+    </div>
+
+    <div class="preset-bar">
+      <span style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted);">Quick-Load Profile</span>
+      <div class="seg">
+        <button class="active" onclick="loadPreset('custom', this)">Walk-In Customer</button>
+        <button onclick="loadPreset('SV-0009', this)">SV-0009 <span>Dying 100Ah</span></button>
+        <button onclick="loadPreset('SV-0011', this)">SV-0011 <span>Overloaded WFH</span></button>
+        <button onclick="loadPreset('SV-0054', this)">SV-0054 <span>Heavy Villa</span></button>
+        <button onclick="loadPreset('SV-0028', this)">SV-0028 <span>Keep Hardware</span></button>
+      </div>
+    </div>
+
+    <div class="intake-grid">
+      <!-- Left Card: Location, Bill, Budget, Roof, Existing -->
+      <div class="card">
+        <div class="card-title">Location, Bill &amp; Current Equipment</div>
+
+        <div class="field-2">
+          <div>
+            <div class="lbl"><span>Bengaluru Location</span></div>
+            <select id="areaSelect" onchange="onManualChange()"></select>
+          </div>
+          <div>
+            <div class="lbl"><span>BESCOM Tariff Plan</span></div>
+            <select id="tariffType" onchange="onManualChange()">
+              <option value="LT1">LT-1 Domestic (₹6.92/kWh)</option>
+              <option value="GJ">Gruha Jyothi (Free ≤200u)</option>
+              <option value="LT3">LT-3 Commercial (₹8.34/kWh)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="lbl"><span>Monthly Electricity Bill</span><span class="val num" id="billLbl">₹2,500</span></div>
+          <div class="slider-row">
+            <input type="range" id="billRange" min="500" max="10000" step="100" value="2500" oninput="syncBill(this.value)" />
+            <input type="number" id="billNum" min="300" max="50000" step="50" value="2500" oninput="syncBill(this.value)" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="lbl"><span>Customer Budget</span><span class="val num" id="budgetLbl">₹1,20,000</span></div>
+          <div class="slider-row">
+            <input type="range" id="budgetRange" min="15000" max="300000" step="5000" value="120000" oninput="syncBudget(this.value)" />
+            <input type="number" id="budgetNum" min="0" max="1000000" step="1000" value="120000" oninput="syncBudget(this.value)" />
+          </div>
+        </div>
+
+        <div class="field-2">
+          <div>
+            <div class="lbl"><span>Rooftop Space</span><span class="val num" id="roofLbl">250 ft²</span></div>
+            <input type="range" id="roofRange" min="0" max="600" step="50" value="250" oninput="syncRoof(this.value)" />
+          </div>
+          <div>
+            <div class="lbl"><span>Sanctioned Load</span><span class="val num" id="sancLbl">3 kW</span></div>
+            <input type="range" id="sancRange" min="1" max="10" step="1" value="3" oninput="onManualChange()" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <div class="lbl"><span>Existing Inverter or Solar Setup</span></div>
+          <select id="existingSetup" onchange="onManualChange()">
+            <option value="none">None (New installation)</option>
+            <option value="ups_la_small">Home UPS (≤900W) + 100Ah Lead-Acid</option>
+            <option value="ups_la_mid">Home UPS (1–1.8kW) + 150Ah Lead-Acid</option>
+            <option value="hybrid_mid">Solar Hybrid (2.2kW, 1.5kWp, 2.4kWh LFP)</option>
+            <option value="hybrid_full">Solar Hybrid (3kW, 3kWp, 4.86kWh LFP)</option>
+            <option value="grid_tie">Grid-Tie Solar (No battery)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Right Card: Appliances & Backup Duration -->
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title">Essential Appliances They Never Want Switching Off</div>
+          <div class="chips">
+            <label class="chip on"><input type="checkbox" id="ld_base" value="350" checked onchange="toggleChip(this)" /><span>Lights, Fans &amp; Wi-Fi</span><small>350W</small></label>
+            <label class="chip on"><input type="checkbox" id="ld_wfh" value="350" checked onchange="toggleChip(this)" /><span>WFH Desk &amp; Monitors</span><small>350W</small></label>
+            <label class="chip on"><input type="checkbox" id="ld_fridge" value="250" checked onchange="toggleChip(this)" /><span>Refrigerator</span><small>250W</small></label>
+            <label class="chip"><input type="checkbox" id="ld_kitchen" value="850" onchange="toggleChip(this)" /><span>Mixer / Microwave</span><small>850W</small></label>
+            <label class="chip"><input type="checkbox" id="ld_ac1" value="1500" onchange="toggleChip(this)" /><span>1.5 Ton Inverter AC</span><small>1,500W</small></label>
+            <label class="chip"><input type="checkbox" id="ld_geyser" value="2000" onchange="toggleChip(this)" /><span>Geyser / 2nd AC</span><small>2,000W</small></label>
+          </div>
+
+          <div class="field">
+            <div class="lbl"><span>Desired Outage Backup Duration</span><span class="val num" id="hrsLbl">3.0 hrs</span></div>
+            <input type="range" id="hrsRange" min="1" max="6" step="0.5" value="3" oninput="onManualChange()" />
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:5px;" id="areaHint">Whitefield sees 224 outages/yr (33.2m avg, 290m max).</div>
+          </div>
+
+          <div id="telemetryNote" class="telemetry-note"></div>
+        </div>
+
+        <div class="panel-footer" style="margin-top:16px; border-top:1px solid var(--border); padding-top:16px;">
+          <div style="font-size:0.8rem; color:var(--muted);">
+            Live Load: <strong style="color:var(--navy-dark);" class="num" id="previewLoad">950 W</strong> • Est. Usage: <strong style="color:var(--blue-brand);" class="num" id="previewKwh">290 kWh/mo</strong>
+          </div>
+          <button class="btn-primary" onclick="goPanel(2)">View Recommendation →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 2: SIZING & RECOMMENDATIONS ==================== -->
+  <section id="panel2" class="panel-view">
+    <div class="view-hdr">
+      <div>
+        <h2>Step 2 — Sizing &amp; Honest Recommendation</h2>
+        <p id="p2Sub">Calculated from customer appliances, roof size, and local grid reliability.</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-secondary" onclick="goPanel(1)">← Edit Inputs</button>
+        <button class="btn-primary" onclick="goPanel(3)">5-Year Cost &amp; Fleet Proof →</button>
+      </div>
+    </div>
+
+    <!-- Engineering Sizing Strip -->
+    <div class="sizing-row">
+      <div class="s-tile">
+        <div class="k">Total Appliance Load</div>
+        <div class="v num" id="kpiLoad">—</div>
+        <div class="s num" id="kpiLoadSub">—</div>
+      </div>
+      <div class="s-tile">
+        <div class="k">Required Inverter</div>
+        <div class="v num" id="kpiInv">—</div>
+        <div class="s num" id="kpiInvSub">—</div>
+      </div>
+      <div class="s-tile">
+        <div class="k">Required Battery</div>
+        <div class="v num" id="kpiBat">—</div>
+        <div class="s num" id="kpiBatSub">—</div>
+      </div>
+      <div class="s-tile">
+        <div class="k">Monthly Usage &amp; Solar Fit</div>
+        <div class="v num" id="kpiUsage">—</div>
+        <div class="s num" id="kpiSolarSub">—</div>
+      </div>
+    </div>
+
+    <!-- Hero #1 Recommendation -->
+    <div id="heroRec" class="hero-rec"></div>
+
+    <!-- Other 3 Catalogue Options -->
+    <div id="altGrid" class="alt-grid"></div>
+  </section>
+
+  <!-- ==================== PANEL 3: 5-YEAR PROOF & REAL CASES ==================== -->
+  <section id="panel3" class="panel-view">
+    <div class="view-hdr">
+      <div>
+        <h2>Step 3 — 5-Year Financial Comparison &amp; Real Fleet Households</h2>
+        <p>Transparent rupee breakdown across all options plus four verified Whitefield households from Suryavolt telemetry.</p>
+      </div>
+      <button class="btn-secondary" onclick="goPanel(2)">← Back to Recommendation</button>
+    </div>
+
+    <div class="p3-grid">
+      <div class="dark-card">
+        <div class="card-title">5-Year Total Cash Outflow (Net Upfront + 60 Mo Electricity + Maintenance &amp; Battery Wear)</div>
+        <div id="hbarWrap"></div>
+        <div style="overflow-x:auto; margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Option</th><th>Gross Cost</th><th>Govt Subsidy</th><th>Net Upfront</th><th>Bill Savings</th><th>Maintenance</th><th>Backup Time</th><th>Payback</th>
+              </tr>
+            </thead>
+            <tbody id="compTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-title" style="margin-bottom:12px;">Validated on 4 Real Whitefield Households From Fleet Telemetry</div>
+        <div class="cases-grid">
+          <div class="case-card">
+            <div>
+              <h4>SV-0009 • Under-Batteried Home UPS</h4>
+              <p>230 kWh/mo • Peak <strong>777W</strong> fits their existing 880W Aria Pro 1100, but 129.5h/yr outages drain the 100Ah lead-acid to <strong>89.6% DoD</strong> (11.93V sag).</p>
+            </div>
+            <div class="case-rec">Recommended: Drop-in BAT-LFP-12-100 (₹28,000) to retain inverter, or HELIOS-2750 Solar Hybrid (₹1,09,000 net, 90 mo payback).</div>
+            <button class="btn-secondary" onclick="loadAndOpen('SV-0009')">Load SV-0009 in Calculator</button>
+          </div>
+          <div class="case-card">
+            <div>
+              <h4>SV-0011 • Overloaded WFH Household</h4>
+              <p>233 kWh/mo • Peak <strong>1,772W</strong> on an 800W Aria Pro 1000 causes <strong>448 hrs/yr overload</strong>, 40°C battery heat, and 87.2% max DoD.</p>
+            </div>
+            <div class="case-rec">Recommended: HELIOS-2750 + BAT-LFP-24-100 + 2 kWp PV (₹1,09,000 net after ₹60k CFA, 90 mo payback) or ARIA-PRO-2250 backup-only (₹69,500).</div>
+            <button class="btn-secondary" onclick="loadAndOpen('SV-0011')">Load SV-0011 in Calculator</button>
+          </div>
+          <div class="case-card">
+            <div>
+              <h4>SV-0054 • Heavy-Load Repeat Failure Villa</h4>
+              <p>452 kWh/mo • Peak <strong>3,723W</strong> on a 2.2kW Helios 2750. Already killed 1st LFP pack in Oct-25 (4,401 E04s) and still logs 57h/yr overload.</p>
+            </div>
+            <div class="case-rec">Recommended: Upgrade to HELIOS-3750 + BAT-LFP-48-100 + 3 kWp PV (₹1,90,000 net after ₹78k CFA, 98 mo payback).</div>
+            <button class="btn-secondary" onclick="loadAndOpen('SV-0054')">Load SV-0054 in Calculator</button>
+          </div>
+          <div class="case-card">
+            <div>
+              <h4>SV-0028 • Honest “Buy No Hardware” Case</h4>
+              <p>200 kWh/mo • Owns healthy Helios 3750 + 3 kWp PV + 4.86 kWh LFP (93.4% SOH), wasting <strong>96.7h/yr</strong> of afternoon solar with 0 export.</p>
+            </div>
+            <div class="case-rec">Recommended: Retain hardware! Spend ₹4,600 (SVC-CONFIG + BESCOM Net Meter) to earn ~₹311/mo (29 mo payback).</div>
+            <button class="btn-secondary" onclick="loadAndOpen('SV-0028')">Load SV-0028 in Calculator</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Tariffs & Sources Modal -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this) toggleModal(false)">
+  <div class="modal">
+    <div class="modal-top">
+      <h2>Verified Tariffs, Subsidies &amp; Assumptions</h2>
+      <button class="btn-secondary" onclick="toggleModal(false)">Close</button>
+    </div>
+    <ul>
+      <li><strong>BESCOM LT-1 Domestic (FY 2025–26, KERC Order):</strong> Flat ₹5.80/kWh energy + ₹150/kW/mo fixed + 9% Electricity Tax on (energy + fixed) + ₹0.35/kWh P&amp;G + ₹0.25/kWh FPPCA → <strong>₹6.92/kWh marginal savings rate</strong>. <em>Sources: KERC Tariff Order, billunits.in, desiutility.com.</em></li>
+      <li><strong>BESCOM LT-3(a) Commercial:</strong> ₹7.10/kWh + ₹235/kW/mo + 9% tax + ₹0.60/kWh levies → <strong>₹8.34/kWh marginal rate</strong>. <em>Source: KERC / hrecs.co.in.</em></li>
+      <li><strong>PM Surya Ghar Subsidy (Domestic DCR/ALMM):</strong> ₹30,000 (1 kWp), ₹60,000 (2 kWp), ₹78,000 cap (≥3 kWp). <em>Source: pmsuryaghar.gov.in / BESCOM SRTPV.</em></li>
+      <li><strong>KERC DSPV Net Metering Export Tariff:</strong> Self-consumed solar saves full retail rate; exported surplus earns ₹1.96/kWh (1–2 kW), ₹2.14/kWh (&gt;2–3 kW), ₹2.58/kWh (&gt;3 kW) with CFA, or ₹3.89/kWh without CFA.</li>
+      <li><strong>Maintenance &amp; Fleet Telemetry:</strong> Hardware prices from Suryavolt <code>catalogue.csv</code> (incl. GST). Maintenance includes <code>SVC-AMC</code> (₹1,800/yr) or <code>SVC-HEALTH-PLAN</code> (₹2,400/yr); Bengaluru yield = <strong>115 kWh/kWp/mo</strong> (Whitefield SV-0042 measured 118/mo).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const AREAS = {
+  "Whitefield": { outHrs: 124.0, cnt: 224, avgMin: 33.2, maxMin: 290, tier: "Flagship Residential/WFH Hub" },
+  "Peenya Industrial Area": { outHrs: 178.0, cnt: 271, avgMin: 39.4, maxMin: 305, tier: "Commercial Heavy Hub" },
+  "Electronic City Phase 1": { outHrs: 84.1, cnt: 164, avgMin: 30.8, maxMin: 160, tier: "IT Corridor Hub" },
+  "Kadugodi": { outHrs: 52.4, cnt: 88, avgMin: 35.8, maxMin: 200, tier: "Long-Outage Residential" },
+  "Kengeri": { outHrs: 41.0, cnt: 68, avgMin: 36.3, maxMin: 180, tier: "Long-Outage Semi-Urban" },
+  "Yelahanka": { outHrs: 38.0, cnt: 71, avgMin: 32.0, maxMin: 150, tier: "Long-Outage Residential" },
+  "BTM Layout": { outHrs: 26.4, cnt: 97, avgMin: 16.3, maxMin: 115, tier: "Mid-Outage Urban" },
+  "Marathahalli": { outHrs: 22.1, cnt: 90, avgMin: 14.7, maxMin: 65, tier: "High-Load Mixed" },
+  "Koramangala": { outHrs: 18.8, cnt: 81, avgMin: 13.9, maxMin: 55, tier: "High-Load Commercial" },
+  "Sarjapur Road": { outHrs: 14.3, cnt: 75, avgMin: 11.4, maxMin: 55, tier: "Short-Blip Mixed" },
+  "Jayanagar": { outHrs: 9.9, cnt: 58, avgMin: 10.2, maxMin: 30, tier: "Short-Blip / Grid-Tie" },
+  "Indiranagar": { outHrs: 3.2, cnt: 25, avgMin: 7.8, maxMin: 25, tier: "Ultra-Reliable / Grid-Tie" }
+};
+
+const EXISTING_SPECS = {
+  none: { ratedW: 0, kwh: 0, pvKw: 0, chem: 'none', label: 'None (New setup)' },
+  ups_la_small: { ratedW: 880, kwh: 0.96, pvKw: 0, chem: 'lead_acid', label: 'Home UPS (≤900W) + 100Ah LA' },
+  ups_la_mid: { ratedW: 1120, kwh: 1.44, pvKw: 0, chem: 'lead_acid', label: 'Home UPS (1–1.8kW) + 150Ah LA' },
+  hybrid_mid: { ratedW: 2200, kwh: 2.43, pvKw: 1.5, chem: 'lfp', label: 'Helios 2750 (1.5kWp + 2.4kWh)' },
+  hybrid_full: { ratedW: 3000, kwh: 4.86, pvKw: 3.0, chem: 'lfp', label: 'Helios 3750 (3kWp + 4.86kWh)' },
+  grid_tie: { ratedW: 3000, kwh: 0, pvKw: 3.0, chem: 'none', label: 'Grid-Tie Solar (No battery)' }
+};
+
+const PRESETS = {
+  custom: null,
+  "SV-0009": {
+    area: "Whitefield", tariff: "LT1", bill: 2100, budget: 115000, roof: 200, sanc: 3, hrs: 3.5, existing: "ups_la_small",
+    loads: { base: true, wfh: true, fridge: false, kitchen: false, ac1: false, geyser: false },
+    note: "<strong>SV-0009 (Whitefield):</strong> 230 kWh/mo • 777W peak fits existing 880W Aria Pro 1100, but 129.5h/yr outages drain the 100Ah lead-acid to 89.6% DoD (11.93V sag)."
+  },
+  "SV-0011": {
+    area: "Whitefield", tariff: "LT1", bill: 2150, budget: 120000, roof: 200, sanc: 3, hrs: 3.0, existing: "ups_la_small",
+    loads: { base: true, wfh: true, fridge: true, kitchen: true, ac1: false, geyser: false },
+    note: "<strong>SV-0011 (Whitefield):</strong> 233 kWh/mo • Peak 1,772W on an 800W Aria Pro 1000 causes 448 hrs/yr overload (89.2h in Apr), 40°C battery heat, and 87.2% DoD."
+  },
+  "SV-0054": {
+    area: "Whitefield", tariff: "LT1", bill: 3800, budget: 175000, roof: 350, sanc: 5, hrs: 3.0, existing: "hybrid_mid",
+    loads: { base: true, wfh: true, fridge: true, kitchen: true, ac1: true, geyser: false },
+    note: "<strong>SV-0054 (Whitefield):</strong> 452 kWh/mo • Peak 3,723W on a 2.2kW Helios 2750. Already killed 1st LFP pack in Oct-25 (4,401 E04s) and still logs 57h/yr overload."
+  },
+  "SV-0028": {
+    area: "Whitefield", tariff: "LT1", bill: 1900, budget: 50000, roof: 300, sanc: 3, hrs: 4.0, existing: "hybrid_full",
+    loads: { base: true, wfh: true, fridge: true, kitchen: true, ac1: false, geyser: false },
+    note: "<strong>SV-0028 (Whitefield):</strong> 200 kWh/mo • Owns healthy Helios 3750 + 3 kWp PV + 4.86 kWh LFP (93.4% SOH). Wastes 96.7h/yr after 11 AM because grid export = 0."
+  }
+};
+
+let activeKey = "custom";
+
+const areaSel = document.getElementById('areaSelect');
+Object.keys(AREAS).forEach(a => {
+  const opt = document.createElement('option');
+  opt.value = a; opt.textContent = a;
+  areaSel.appendChild(opt);
+});
+areaSel.value = "Whitefield";
+
+const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function goPanel(n) {
+  [1, 2, 3].forEach(i => {
+    document.getElementById('panel' + i).classList.toggle('active', i === n);
+    document.getElementById('tab' + i).classList.toggle('active', i === n);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleModal(open) {
+  document.getElementById('modalBg').classList.toggle('open', open);
+}
+
+function toggleChip(cb) {
+  cb.parentElement.classList.toggle('on', cb.checked);
+  onManualChange();
+}
+
+function onManualChange() {
+  activeKey = 'custom';
+  document.querySelectorAll('.seg button').forEach((b, i) => b.classList.toggle('active', i === 0));
+  recalc();
+}
+
+function syncBill(v, manual=true) {
+  v = Math.max(300, Number(v) || 0);
+  document.getElementById('billRange').value = Math.min(10000, v);
+  document.getElementById('billNum').value = v;
+  document.getElementById('billLbl').innerText = inr(v);
+  if (manual) onManualChange();
+}
+
+function syncBudget(v, manual=true) {
+  v = Math.max(0, Number(v) || 0);
+  document.getElementById('budgetRange').value = Math.min(300000, v);
+  document.getElementById('budgetNum').value = v;
+  document.getElementById('budgetLbl').innerText = inr(v);
+  if (manual) onManualChange();
+}
+
+function syncRoof(v, manual=true) {
+  v = Math.max(0, Number(v) || 0);
+  document.getElementById('roofRange').value = v;
+  document.getElementById('roofLbl').innerText = v === 0 ? '0 ft² (No roof)' : v + ' ft²';
+  if (manual) onManualChange();
+}
+
+function loadPreset(key, btn) {
+  activeKey = key;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const p = PRESETS[key];
+  if (p) {
+    document.getElementById('areaSelect').value = p.area;
+    document.getElementById('tariffType').value = p.tariff;
+    syncBill(p.bill, false);
+    syncBudget(p.budget, false);
+    syncRoof(p.roof, false);
+    document.getElementById('sancRange').value = p.sanc;
+    document.getElementById('hrsRange').value = p.hrs;
+    document.getElementById('existingSetup').value = p.existing;
+    ['base','wfh','fridge','kitchen','ac1','geyser'].forEach(k => {
+      const el = document.getElementById('ld_' + k);
+      el.checked = p.loads[k];
+      el.parentElement.classList.toggle('on', el.checked);
+    });
+  }
+  recalc();
+}
+
+function loadAndOpen(key) {
+  const btns = document.querySelectorAll('.seg button');
+  const idx = ['custom','SV-0009','SV-0011','SV-0054','SV-0028'].indexOf(key);
+  loadPreset(key, btns[idx]);
+  goPanel(2);
+}
+
+function pickUpsInverter(reqW) {
+  if (reqW <= 760) return { sku: "ARIA-1100", va: 950, v: 12, price: 6200 };
+  if (reqW <= 880) return { sku: "ARIA-PRO-1100", va: 1100, v: 12, price: 8700 };
+  if (reqW <= 1120) return { sku: "ARIA-MAX-1600", va: 1400, v: 24, price: 11500 };
+  if (reqW <= 1800) return { sku: "ARIA-PRO-2250", va: 2250, v: 24, price: 17500 };
+  return { sku: "ARIA-CONNECT-3750", va: 3750, v: 48, price: 34000 };
+}
+
+function pickHybridInverter(reqW, pvKw) {
+  if (reqW <= 920 && pvKw <= 0.6) return { sku: "HELIOS-1150", v: 12, price: 15500 };
+  if (reqW <= 1440 && pvKw <= 1.5) return { sku: "HELIOS-1800", v: 24, price: 23500 };
+  if (reqW <= 2200 && pvKw <= 2.5) return { sku: "HELIOS-2750", v: 24, price: 33000 };
+  if (reqW <= 3000 && pvKw <= 4.0) return { sku: "HELIOS-3750", v: 48, price: 44000 };
+  return { sku: "HELIOS-8750", v: 48, price: 108000 };
+}
+
+function pickLfpBattery(sysV, needKwh) {
+  if (sysV === 12) return { sku: "BAT-LFP-12-100", kwh: 1.22, price: 28000 };
+  if (sysV === 24) return { sku: "BAT-LFP-24-100", kwh: 2.43, price: 52000 };
+  if (needKwh <= 2.43) return { sku: "BAT-LFP-48-50", kwh: 2.43, price: 54000 };
+  return { sku: "BAT-LFP-48-100", kwh: 4.86, price: 98000 };
+}
+
+function cfaSubsidy(pvKw, isDom) {
+  if (!isDom || pvKw <= 0) return 0;
+  if (pvKw <= 1) return 30000 * pvKw;
+  if (pvKw <= 2) return 30000 + 30000 * (pvKw - 1);
+  return Math.min(78000, 60000 + 18000 * (pvKw - 2));
+}
+
+function exportRate(pvKw, withCfa, isDom) {
+  if (!isDom) return 3.11;
+  if (!withCfa) return 3.89;
+  if (pvKw <= 2) return 1.96;
+  if (pvKw <= 3) return 2.14;
+  return 2.58;
+}
+
+function recalc() {
+  const areaName = document.getElementById('areaSelect').value;
+  const areaInfo = AREAS[areaName];
+  const tariff = document.getElementById('tariffType').value;
+  const bill = Number(document.getElementById('billNum').value) || 0;
+  const budget = Number(document.getElementById('budgetNum').value) || 0;
+  const roof = Number(document.getElementById('roofRange').value) || 0;
+  const sancKw = Number(document.getElementById('sancRange').value) || 3;
+  const hrs = Number(document.getElementById('hrsRange').value) || 3;
+  const existKey = document.getElementById('existingSetup').value;
+  const exist = EXISTING_SPECS[existKey];
+
+  document.getElementById('sancLbl').innerText = sancKw + ' kW';
+  document.getElementById('hrsLbl').innerText = hrs.toFixed(1) + ' hrs';
+  document.getElementById('hdrAreaTxt').innerText = `${areaName} • ${areaInfo.outHrs}h/yr`;
+  document.getElementById('hdrDot').style.background = areaInfo.outHrs >= 80 ? '#fb7185' : areaInfo.outHrs >= 25 ? '#f59e0b' : '#10b981';
+  document.getElementById('areaHint').innerText = `${areaName} (${areaInfo.tier}) sees ${areaInfo.cnt} outages/yr (${areaInfo.avgMin}m avg, ${areaInfo.maxMin}m max).`;
+
+  const isDom = tariff !== 'LT3';
+  const varRate = isDom ? 6.92 : 8.34;
+  const fixedBill = sancKw * (isDom ? 150 : 235) * 1.09;
+  const monthlyKwh = tariff === 'GJ'
+    ? (bill <= 300 ? 160 : 200 + Math.max(0, bill - fixedBill) / varRate)
+    : Math.max(30, (bill - fixedBill) / varRate);
+
+  let peakW = 0;
+  ['ld_base','ld_wfh','ld_fridge','ld_kitchen','ld_ac1','ld_geyser'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el.checked) peakW += Number(el.value);
+  });
+  peakW = Math.max(300, peakW);
+  const avgW = Math.round(peakW * 0.65);
+  const needKwh = +(avgW * hrs / 1000).toFixed(2);
+  const reqVa = Math.ceil(peakW / 0.8);
+
+  const maxRoofKw = Math.floor(roof / 100);
+  const idealKw = Math.max(1, Math.min(6, Math.round(monthlyKwh / 115)));
+  const recPvKw = roof >= 100 ? Math.min(maxRoofKw, Math.min(sancKw, Math.max(1, idealKw))) : 0;
+  const cfa = cfaSubsidy(recPvKw, isDom);
+
+  document.getElementById('previewLoad').innerText = `${peakW.toLocaleString('en-IN')} W`;
+  document.getElementById('previewKwh').innerText = `${Math.round(monthlyKwh)} kWh/mo`;
+
+  const preset = PRESETS[activeKey];
+  const tNote = document.getElementById('telemetryNote');
+  if (preset) { tNote.classList.add('show'); tNote.innerHTML = preset.note; }
+  else { tNote.classList.remove('show'); }
+
+  // Panel 2 sizing strip
+  document.getElementById('kpiLoad').innerText = `${peakW.toLocaleString('en-IN')} W`;
+  document.getElementById('kpiLoadSub').innerText = `~${avgW} W continuous draw`;
+  document.getElementById('kpiInv').innerText = `${reqVa.toLocaleString('en-IN')} VA`;
+  document.getElementById('kpiInvSub').innerText = `≥${peakW.toLocaleString('en-IN')} W continuous`;
+  document.getElementById('kpiBat').innerText = `${needKwh} kWh`;
+  document.getElementById('kpiBatSub').innerText = `For ${hrs}h target backup`;
+  document.getElementById('kpiUsage').innerText = `${Math.round(monthlyKwh)} kWh/mo`;
+  document.getElementById('kpiSolarSub').innerText = recPvKw > 0 ? `Fits ${recPvKw} kWp • CFA ${inr(cfa)}` : 'No roof / backup only';
+  document.getElementById('p2Sub').innerText = `${areaName} (${areaInfo.outHrs}h/yr outages) • Budget ${inr(budget)} • Bill ${inr(bill)}/mo`;
+
+  const isLowOutageArea = areaInfo.outHrs <= 15;
+  const upsInv = pickUpsInverter(peakW);
+
+  // Option 0: Retain / Buy Nothing
+  let o0Title = existKey === 'none' ? 'Buy Nothing New' : 'Retain Existing Equipment';
+  let o0Sku = exist.label;
+  let o0Gross = 0, o0Sub = 0, o0Net = 0, o0SaveMo = 0, o0MaintYr = 0;
+  let o0Runtime = exist.kwh > 0 ? (exist.kwh / (avgW / 1000)).toFixed(1) + ' hrs' : '0 hrs';
+  let o0Payback = 'N/A (₹0)', o0PayCls = 'neutral', o0Best = false, o0Warn = true;
+  let o0Talk = '';
+
+  const overloadedExisting = exist.ratedW > 0 && peakW > exist.ratedW;
+  const dyingSmallLA = existKey === 'ups_la_small' && areaInfo.outHrs >= 35;
+
+  if (activeKey === 'SV-0028' || (existKey === 'hybrid_full' && !overloadedExisting)) {
+    o0Title = 'Retain Hardware + Net Meter';
+    o0Sku = 'Keep Helios 3750 • Add SVC-CONFIG (₹600) + Meter (~₹4,000)';
+    o0Gross = 4600; o0Net = 4600; o0SaveMo = 80 * 3.89; o0MaintYr = 1800;
+    o0Payback = Math.ceil(o0Net / (o0SaveMo - o0MaintYr / 12)) + ' months';
+    o0PayCls = ''; o0Best = true; o0Warn = false;
+    o0Talk = 'Honest answer: Your Helios 3750 + 3 kWp setup is already healthy and sized right. Do not buy new hardware—just enable BESCOM grid export.';
+  } else if (overloadedExisting) {
+    const wearYr = exist.chem === 'lfp' ? 26000 : 7600;
+    o0MaintYr = (exist.chem === 'lfp' ? 2400 : 1200) + wearYr;
+    o0Payback = 'Failure risk'; o0PayCls = 'bad';
+    o0Talk = `Existing ${exist.ratedW}W unit is overloaded by ${peakW}W essential load—causes tripping and premature battery wear (~${inr(wearYr)}/yr).`;
+  } else if (dyingSmallLA) {
+    o0MaintYr = 1200 + 7600;
+    o0Payback = '~18 mo bat life'; o0PayCls = 'bad';
+    o0Talk = `Inverter fits ${peakW}W, but ${areaName}’s ${areaInfo.outHrs}h/yr outages drain the 100Ah lead-acid past 80% DoD, killing it early (~₹11,500 every 18 mo).`;
+  } else if (existKey !== 'none' && !overloadedExisting && isLowOutageArea && recPvKw === 0) {
+    o0Best = true; o0Warn = false;
+    o0Talk = `Existing setup already handles ${areaName}’s mild ${areaInfo.outHrs}h/yr outages cleanly. No upgrade needed today.`;
+  } else {
+    o0Talk = existKey === 'none'
+      ? `Pays 100% BESCOM bill (${inr(bill)}/mo) and stays unprotected during ${areaName}’s ${areaInfo.outHrs}h/yr blackouts.`
+      : `Keeps current equipment with ₹0 upfront; BESCOM bill stays ${inr(bill)}/mo.`;
+  }
+  const o0_5yr = o0Net + Math.max(fixedBill, bill - o0SaveMo) * 60 + o0MaintYr * 5;
+
+  // Option 1: Regular UPS / Battery Replacement
+  const canKeepUps = (existKey === 'ups_la_small' || existKey === 'ups_la_mid') && peakW <= exist.ratedW;
+  const o1SysV = canKeepUps ? (existKey === 'ups_la_small' ? 12 : 24) : upsInv.v;
+  const o1Bat = pickLfpBattery(o1SysV, needKwh);
+  const o1Gross = (canKeepUps ? 0 : upsInv.price) + o1Bat.price;
+  const o1MaintYr = 1800;
+  const o1Runtime = (o1Bat.kwh / (avgW / 1000)).toFixed(1) + ' hrs';
+  const avoidedMo = (dyingSmallLA || overloadedExisting) ? 640 : 0;
+  const o1Payback = avoidedMo > 0 ? Math.ceil(o1Gross / avoidedMo) + ' mo (vs wear)' : 'Backup only';
+  const o1_5yr = o1Gross + bill * 60 + o1MaintYr * 5;
+
+  // Option 2: Solar Hybrid
+  let o2 = null, o2_5yr = null;
+  if (recPvKw > 0) {
+    const hybInv = pickHybridInverter(peakW, recPvKw);
+    const hybBat = pickLfpBattery(hybInv.v, needKwh);
+    const gross = hybInv.price + hybBat.price + recPvKw * 42000;
+    const net = gross - cfa;
+    const genMo = recPvKw * 115;
+    const billableKwh = tariff === 'GJ' ? Math.max(0, monthlyKwh - 200) : monthlyKwh;
+    const selfKwh = Math.min(billableKwh, genMo * 0.85);
+    const expKwh = Math.max(0, genMo - selfKwh);
+    const saveMo = Math.min(bill - fixedBill, selfKwh * varRate + expKwh * exportRate(recPvKw, cfa > 0, isDom));
+    const maintYr = 2400;
+    const netAnn = saveMo * 12 - maintYr;
+    const payback = netAnn > 0 ? Math.ceil(net / (netAnn / 12)) + ' months' : 'No payback';
+    o2_5yr = net + Math.max(fixedBill, bill - saveMo) * 60 + maintYr * 5;
+    o2 = {
+      sku: `${hybInv.sku} + ${hybBat.sku} + ${recPvKw}× PV-KIT-1KW`,
+      gross, sub: cfa, net, saveMo, maintYr, payback, runtime: (hybBat.kwh / (avgW / 1000)).toFixed(1) + ' hrs + PV', genMo
+    };
+  }
+
+  // Option 3: Grid-Tie
+  let o3 = null, o3_5yr = null;
+  if (recPvKw >= 1) {
+    const gtKw = Math.min(Math.max(recPvKw, Math.min(maxRoofKw, sancKw)), 5);
+    const gtInv = gtKw <= 3.6 ? { sku: "HELIOS-GT-3K", p: 42000 } : { sku: "HELIOS-GT-5K", p: 62000 };
+    const gtSub = cfaSubsidy(gtKw, isDom);
+    const gtGross = gtInv.p + gtKw * 42000;
+    const gtNet = gtGross - gtSub;
+    const gtGen = gtKw * 115;
+    const billableKwh = tariff === 'GJ' ? Math.max(0, monthlyKwh - 200) : monthlyKwh;
+    const gtSelf = Math.min(billableKwh, gtGen * 0.55);
+    const gtExp = Math.max(0, gtGen - gtSelf);
+    const gtSaveMo = Math.min(bill - fixedBill, gtSelf * varRate + gtExp * exportRate(gtKw, gtSub > 0, isDom));
+    const gtMaintYr = 1800;
+    const gtNetAnn = gtSaveMo * 12 - gtMaintYr;
+    const gtPb = gtNetAnn > 0 ? Math.ceil(gtNet / (gtNetAnn / 12)) + ' months' : 'No payback';
+    o3_5yr = gtNet + Math.max(fixedBill, bill - gtSaveMo) * 60 + gtMaintYr * 5;
+    o3 = {
+      sku: `${gtInv.sku} + ${gtKw}× PV-KIT-1KW (No Battery)`,
+      gross: gtGross, sub: gtSub, net: gtNet, saveMo: gtSaveMo, maintYr: gtMaintYr, payback: gtPb, kw: gtKw
+    };
+  }
+
+  let bestIdx = 1;
+  if (o0Best) bestIdx = 0;
+  else if (isLowOutageArea && o3 && o3.net <= budget && tariff !== 'GJ' && existKey !== 'grid_tie') bestIdx = 3;
+  else if (o2 && o2.net <= budget && tariff !== 'GJ') bestIdx = 2;
+  else if (o2 && !isLowOutageArea && o2.net <= budget * 1.12 && tariff !== 'GJ') bestIdx = 2;
+
+  const opts = [
+    {
+      idx: 0, cat: 'Retain / Baseline', title: o0Title, sku: o0Sku,
+      gross: o0Gross, sub: o0Sub, net: o0Net, saveMo: o0SaveMo, maintYr: o0MaintYr,
+      runtime: o0Runtime, payback: o0Payback, payCls: o0PayCls, warn: o0Warn, talk: o0Talk, fiveYr: o0_5yr
+    },
+    {
+      idx: 1, cat: canKeepUps ? 'Battery Replacement' : 'Regular UPS + LFP',
+      title: canKeepUps ? 'Drop-In LFP Battery Replacement' : 'Regular Inverter + LFP Battery',
+      sku: canKeepUps ? `${o1Bat.sku} (retains ${exist.ratedW}W UPS)` : `${upsInv.sku} (${upsInv.va} VA) + ${o1Bat.sku}`,
+      gross: o1Gross, sub: 0, net: o1Gross, saveMo: 0, maintYr: o1MaintYr,
+      runtime: o1Runtime, payback: o1Payback, payCls: avoidedMo > 0 ? '' : 'neutral', warn: false,
+      talk: canKeepUps
+        ? `Retains working ${exist.ratedW}W inverter and swaps dying lead-acid for 10-yr LFP. Lowest upfront fix for deep-DoD failure.`
+        : `Handles ${peakW}W peak without tripping (${o1Runtime} runtime). Honest note: backup only—does not reduce monthly BESCOM bills.`,
+      fiveYr: o1_5yr
+    },
+    o2 ? {
+      idx: 2, cat: 'Solar Hybrid + LFP', title: `${recPvKw} kWp Solar Hybrid + LFP`, sku: o2.sku,
+      gross: o2.gross, sub: o2.sub, net: o2.net, saveMo: o2.saveMo, maintYr: o2.maintYr,
+      runtime: o2.runtime, payback: o2.payback, payCls: '', warn: false,
+      talk: tariff === 'GJ'
+        ? `With Gruha Jyothi (≤200 units free), payback stretches to ${o2.payback}—Backup-Only is smarter value unless usage >250 units/mo.`
+        : `Generates ~${o2.genMo} kWh/mo, saves ${inr(o2.saveMo * 12)}/yr, and keeps ${peakW}W running through ${areaName}’s ${areaInfo.outHrs}h/yr outages.`,
+      fiveYr: o2_5yr
+    } : {
+      idx: 2, cat: 'Solar Hybrid', title: 'Solar Hybrid System (Needs Roof)', sku: 'Requires ≥100 ft² shadow-free roof',
+      gross: null, sub: 0, net: 0, saveMo: 0, maintYr: 0, runtime: '—', payback: 'Unavailable', payCls: 'neutral', warn: false,
+      talk: 'No roof space entered—do not pitch rooftop solar. Recommend Regular UPS + LFP instead.', fiveYr: null
+    },
+    o3 ? {
+      idx: 3, cat: 'Grid-Tie Solar', title: `${o3.kw} kWp Grid-Tie Solar`, sku: o3.sku,
+      gross: o3.gross, sub: o3.sub, net: o3.net, saveMo: o3.saveMo, maintYr: o3.maintYr,
+      runtime: '0 hrs (No battery)', payback: o3.payback, payCls: '', warn: !isLowOutageArea,
+      talk: isLowOutageArea
+        ? `${areaName} averages only ${areaInfo.outHrs}h/yr outages (${areaInfo.avgMin}m avg)—skip batteries and pay back in ${o3.payback}!`
+        : `Fastest bill ROI (${o3.payback}), BUT shuts off completely during ${areaName}’s ${areaInfo.outHrs}h/yr blackouts.`,
+      fiveYr: o3_5yr
+    } : {
+      idx: 3, cat: 'Grid-Tie Solar', title: 'Grid-Tie Solar (Needs Roof)', sku: 'Requires ≥100 ft² shadow-free roof',
+      gross: null, sub: 0, net: 0, saveMo: 0, maintYr: 0, runtime: '0 hrs', payback: 'Unavailable', payCls: 'neutral', warn: false,
+      talk: 'No roof space available for solar panels.', fiveYr: null
+    }
+  ];
+
+  // Render Hero Recommendation with Payback Progress Gauge
+  const hero = opts.find(o => o.idx === bestIdx);
+  const pbMonths = parseInt(hero.payback, 10);
+  const pbPct = !isNaN(pbMonths) ? Math.max(12, Math.min(100, Math.round(100 * (120 - pbMonths) / 120))) : 25;
+  document.getElementById('heroRec').innerHTML = `
+    <div>
+      <span class="badge b-best">★ Recommended For This Customer</span>
+      <div class="hero-title">${hero.title}</div>
+      <div class="hero-sku">${hero.sku}</div>
+      <div class="hero-talk">${hero.talk}</div>
+      <div class="roi-meter">
+        <div class="roi-meter-lbl"><span>10-Year LFP Lifespan Horizon (120 mo)</span><span>${!isNaN(pbMonths) ? pbMonths + ' mo breakeven' : hero.payback}</span></div>
+        <div class="roi-track"><div class="roi-fill" style="width:${pbPct}%;"></div></div>
+      </div>
+    </div>
+    <div class="hero-numbers">
+      <div class="hn-box"><div class="k">Net Initial Cost</div><div class="v num">${inr(hero.net)}</div></div>
+      <div class="hn-box"><div class="k">Payback Period</div><div class="v grn num">${hero.payback}</div></div>
+      <div class="hn-box"><div class="k">Monthly Savings</div><div class="v grn num">${inr(hero.saveMo)}/mo</div></div>
+      <div class="hn-box"><div class="k">Backup Runtime</div><div class="v num">${hero.runtime}</div></div>
+      <div class="hn-box"><div class="k">Govt Subsidy</div><div class="v num">${inr(hero.sub)}</div></div>
+      <div class="hn-box"><div class="k">Maintenance</div><div class="v num">${inr(hero.maintYr)}/yr</div></div>
+    </div>
+  `;
+
+  // Render 3 Alternative Options with dark accent top strips
+  const alts = opts.filter(o => o.idx !== bestIdx);
+  document.getElementById('altGrid').innerHTML = alts.map(o => `
+    <div class="alt-card ${o.idx === 1 ? 'accent-blue' : (o.idx === 3 ? 'accent-navy' : '')}">
+      <div>
+        <span class="badge ${o.idx === 0 ? 'b-base' : (o.warn ? 'b-warn' : 'b-info')}">${o.cat}</span>
+        <div class="alt-title">${o.title}</div>
+        <div class="alt-sku">${o.sku}</div>
+        <div class="alt-price num">${o.gross === null ? '—' : inr(o.net)}</div>
+        <div class="alt-sub ${o.payCls} num">${o.payback}${o.sub > 0 ? ' • ' + inr(o.sub) + ' CFA' : ''}</div>
+        <div class="alt-specs">
+          <div class="alt-spec"><span>Monthly Savings</span><strong class="num">${o.gross === null ? '—' : inr(o.saveMo) + '/mo'}</strong></div>
+          <div class="alt-spec"><span>Maintenance</span><strong class="num">${o.gross === null ? '—' : inr(o.maintYr) + '/yr'}</strong></div>
+          <div class="alt-spec"><span>Backup Time</span><strong class="num">${o.runtime}</strong></div>
+        </div>
+      </div>
+      <div class="alt-note ${o.warn ? 'warn' : ''}">${o.talk}</div>
+    </div>
+  `).join('');
+
+  // Render Panel 3 (5-Year Bars + Table)
+  const validFive = opts.filter(o => o.fiveYr !== null);
+  const maxFive = Math.max(...validFive.map(o => o.fiveYr));
+  const barColors = { 0: '#9d7a89', 1: '#db2777', 2: '#10b981', 3: '#f472b6' };
+
+  document.getElementById('hbarWrap').innerHTML = validFive.map(o => `
+    <div class="bar-row">
+      <div class="bar-hdr"><span>${o.title}${o.idx === bestIdx ? ' ★' : ''}</span><strong class="num">${inr(o.fiveYr)}</strong></div>
+      <div class="track"><div class="fill" style="width:${Math.round(100 * o.fiveYr / maxFive)}%; background:${barColors[o.idx]};"></div></div>
+    </div>
+  `).join('');
+
+  document.getElementById('compTableBody').innerHTML = opts.map(o => `
+    <tr style="${o.idx === bestIdx ? 'background:rgba(16,185,129,0.08);' : ''}">
+      <td><strong>${o.title}</strong>${o.idx === bestIdx ? ' ★' : ''}</td>
+      <td class="num">${o.gross === null ? '—' : inr(o.gross)}</td>
+      <td class="num">${o.gross === null ? '—' : inr(o.sub)}</td>
+      <td class="num"><strong>${o.gross === null ? '—' : inr(o.net)}</strong></td>
+      <td class="num">${o.gross === null ? '—' : inr(o.saveMo) + '/mo'}</td>
+      <td class="num">${o.gross === null ? '—' : inr(o.maintYr) + '/yr'}</td>
+      <td class="num">${o.runtime}</td>
+      <td class="num"><strong>${o.payback}</strong></td>
+    </tr>
+  `).join('');
+}
+
+recalc();
+if (location.hash === '#step2') goPanel(2);
+if (location.hash === '#step3') goPanel(3);
+</script>
+</body>
+</html>
